@@ -7,3 +7,10 @@
 !/tools/discovery-lease.awk
 !/tools/opendeco-radio-snapshot
 !/tools/summarize_udp.py
+!/tools/ap-ingress-observer.c
+!/Makefile
+!/tests/
+!/tests/ap-ingress-observer-test.c
+!/tests/run-netns.sh
+!/docs/
+!/docs/source-release-plan.md

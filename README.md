@@ -1,6 +1,6 @@
 # OpenDeco stock mesh bridge research
 
-This repository currently publishes **three local diagnostic tools**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
+This repository provides **three local diagnostic tools and one source-only AP ingress observer**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
 
 The long-term goal is an optional, independently implemented compatibility component for an OpenDeco node. The node must retain its own management, forwarding and recovery when that component is absent or stops.
 
@@ -13,6 +13,16 @@ The long-term goal is an optional, independently implemented compatibility compo
 | `tools/summarize_udp.py` | A local classic Ethernet pcap and a local roles JSON file | Counts of matching IPv4 UDP header directions |
 
 These readers do not send packets or change network configuration. They use caller-selected inputs; no household identifiers or captures are bundled. The UDP reader supports untagged, unfragmented IPv4/UDP in a classic microsecond pcap. A zero count can mean the supplied capture did not observe a direction; it does not establish that a remote service rejected it.
+
+`tools/ap-ingress-observer.c` is a separate receive-only component from the tested client-reporting path. It binds packet sockets to two caller-selected AP interfaces, accepts only IPv4 and ARP headers within a caller-selected network, and writes a root-only, short-lived local observation cache. It follows AP interface deletion and recreation, including an ifindex change. It does not report a client to Main: an application must still confirm current station authorization, bridge forwarding, and freshness before using an observation. It does not read keys or stock firmware.
+
+Build and test it on Linux with `make test`; `make test-netns` also exercises packet sockets, AP down/up, ifindex replacement, and parent-death cleanup in an isolated network namespace. `make DESTDIR="$STAGING_DIR" install` stages the binary without changing the host installation. An OpenWrt supervisor can launch it as root with:
+
+```sh
+opendeco-ap-ingress-observer --follow "$LAN_CIDR" "$SUPERVISOR_PID" "$BRIDGE" "$AP_2G" "$AP_5G"
+```
+
+The named supervisor must be its actual parent. The observer creates `/tmp/opendeco-ap-ingress/observed` with root-only access, clears AP history on link changes, and exits when its parent dies. The lock file may remain for the next invocation. Supply real interface names and network configuration locally; do not commit household values or cache output.
 
 ## Local examples
 
@@ -42,7 +52,7 @@ The output labels are `peer_request`, `reply_to_main_candidate`, `main_request`,
 
 ## Current limits
 
-There is no published peer transport, IEEE 1905 responder, TIPC telemetry service, client reporter, stock authentication implementation, install script or supported firmware matrix here. The three tools passed synthetic offline checks, but they do not reproduce the private bench integration by themselves.
+There is no published peer transport, IEEE 1905 responder, TIPC telemetry service, completed client reporter, stock authentication implementation, install script or supported firmware matrix here. The diagnostics and observer do not reproduce the private bench integration by themselves. [The source release plan](docs/source-release-plan.md) tracks each missing piece and its test gate.
 
 Before claiming a supported bridge, the implementation needs a source and dependency review, reproducible tests with synthetic peers, an explicit stock model/build support matrix, enrollment and revocation rules, and tests showing that failures do not interrupt ordinary OpenWrt service. The node's actual OpenDeco build identity must remain distinct from any stock protocol compatibility claim. Stock firmware offers must never become OpenDeco updates.
 
