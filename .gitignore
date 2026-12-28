@@ -13,6 +13,10 @@
 !/tests/
 !/tests/ap-ingress-observer-test.c
 !/tests/client-inventory-test.py
+!/tests/topology-test.c
 !/tests/run-netns.sh
+!/lib/
+!/lib/topology.c
+!/lib/topology.h
 !/docs/
 !/docs/source-release-plan.md

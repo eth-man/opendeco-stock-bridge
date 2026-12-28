@@ -1,6 +1,6 @@
 # OpenDeco stock mesh bridge research
 
-This repository provides **three local diagnostic tools and source-only AP client observation**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
+This repository provides **three local diagnostic tools, source-only AP client observation and a bounded IEEE 1905 encoder**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
 
 The long-term goal is an optional, independently implemented compatibility component for an OpenDeco node. The node must retain its own management, forwarding and recovery when that component is absent or stops.
 
@@ -32,6 +32,8 @@ opendeco-client-inventory "$BRIDGE" "$AP_2G" "$AP_5G" "$WIRED_CLIENT_PORT" "$PRI
 
 `make test` exercises both components with synthetic identities and negative client cases. Keep the JSON output private because it contains client MAC and IP addresses. This collector is a source-only part of the tested client path; the stock management handler that consumes such a snapshot remains unpublished.
 
+`lib/topology.c` encodes IEEE 1905 discovery and type 3 topology responses from a caller-supplied inventory. It validates a type 2 query's peer, frame header and bounded TLVs, then preserves the query's message identifier in its reply; it can include a parent neighbor only when supplied explicitly. `make` builds `libopendeco-topology.a`; `make test` checks synthetic frames and malformed queries. The library has no socket, identity source or interface collector. Its caller must provide fresh AL and interface identities, bridge membership and media information from the running node, then supply its own transport and lifecycle. It is not an enrolled peer.
+
 ## Local examples
 
 The following synthetic lease record uses a documentation address:
@@ -60,7 +62,7 @@ The output labels are `peer_request`, `reply_to_main_candidate`, `main_request`,
 
 ## Current limits
 
-There is no published peer transport, IEEE 1905 responder, TIPC telemetry service, stock client-report handler, stock authentication implementation, install script or supported firmware matrix here. The local tools do not reproduce the private bench integration by themselves. [The source release plan](docs/source-release-plan.md) tracks each missing piece and its test gate.
+There is no published peer transport, live IEEE 1905 responder, TIPC telemetry service, stock client-report handler, stock authentication implementation, install script or supported firmware matrix here. The local tools do not reproduce the private bench integration by themselves. [The source release plan](docs/source-release-plan.md) tracks each missing piece and its test gate.
 
 Before claiming a supported bridge, the implementation needs a source and dependency review, reproducible tests with synthetic peers, an explicit stock model/build support matrix, enrollment and revocation rules, and tests showing that failures do not interrupt ordinary OpenWrt service. The node's actual OpenDeco build identity must remain distinct from any stock protocol compatibility claim. Stock firmware offers must never become OpenDeco updates.
 

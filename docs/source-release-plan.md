@@ -5,7 +5,7 @@ The private X20 v4 bench joined a stock Deco mesh and reported clients. Its work
 | Component | Source-release state | Acceptance gate |
 | --- | --- | --- |
 | AP ingress observation | `tools/ap-ingress-observer.c` builds from source | Isolated bridge/AP restart and parent-death tests; real client attribution still needs station/FDB checks |
-| IEEE 1905 discovery and topology | Private bounded trial exists; public implementation pending | Generate current identity, AP and client TLVs from measured interfaces; verify against standards parser and stock reference without frozen frame templates |
+| IEEE 1905 discovery and topology | Source-only base encoder with explicit inventory, no live transport | Generate current identity, AP and client TLVs from measured interfaces; verify against standards parser and stock reference without frozen frame templates |
 | Client reporting | Local collector source is included; stock management handler pending | Join fresh AP ingress, authorized stations, bridge FDB and local leases; show client add, roam and removal without stale rows before any Main-facing integration |
 | Stock peer discovery and management | Private runtime relied on stock components | Publish an independently implemented, authenticated protocol client/server with synthetic fixtures and an explicit supported stock firmware matrix |
 | Radio and board inputs | Outside this repository | Consume firmware and calibration through a local, digest-checked provisioning process; publish no device keys, backups or household identifiers |
