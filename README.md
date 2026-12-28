@@ -34,6 +34,8 @@ opendeco-client-inventory "$BRIDGE" "$AP_2G" "$AP_5G" "$WIRED_CLIENT_PORT" "$PRI
 
 `lib/topology.c` encodes IEEE 1905 discovery and type 3 topology responses from a caller-supplied inventory. It validates a type 2 query's peer, frame header and bounded TLVs, then preserves the query's message identifier in its reply; it can include a parent neighbor only when supplied explicitly. `make` builds `libopendeco-topology.a`; `make test` checks synthetic frames and malformed queries. The library has no socket, identity source or interface collector. Its caller must provide fresh AL and interface identities, bridge membership and media information from the running node, then supply its own transport and lifecycle. It is not an enrolled peer.
 
+`lib/ap_tlvs.c` adds AP Operational BSS (131) and, only when stations are present, Associated Clients (132) to a freshly encoded type 3 response. The caller supplies actual radio UIDs, BSSIDs, SSID bytes, authorized station MACs and association age from one current snapshot. The encoder rejects duplicate BSSIDs, a station repeated across BSSs, invalid addresses and oversized output. It does not collect or authorize stations, send packets or claim Agent service 128. `make test` checks a station appearing and then leaving; a separate private, network-disabled fixture exercised the original stock parser with synthetic frames. This is an encoding check, not Main acceptance or client steering.
+
 ## Local examples
 
 The following synthetic lease record uses a documentation address:
