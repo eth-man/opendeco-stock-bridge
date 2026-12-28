@@ -1,6 +1,6 @@
 # OpenDeco stock mesh bridge research
 
-This repository provides **three local diagnostic tools and one source-only AP ingress observer**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
+This repository provides **three local diagnostic tools and source-only AP client observation**, not a stock Deco mesh bridge. A spare OpenWrt X20 v4 has participated in an owner-controlled stock mesh during private bench tests, but that runtime and its proprietary dependencies are not part of this source release. Cloning this repository will not enroll a node, start an access point or make it appear in the Deco app.
 
 The long-term goal is an optional, independently implemented compatibility component for an OpenDeco node. The node must retain its own management, forwarding and recovery when that component is absent or stops.
 
@@ -23,6 +23,14 @@ opendeco-ap-ingress-observer --follow "$LAN_CIDR" "$SUPERVISOR_PID" "$BRIDGE" "$
 ```
 
 The named supervisor must be its actual parent. The observer creates `/tmp/opendeco-ap-ingress/observed` with root-only access, clears AP history on link changes, and exits when its parent dies. The lock file may remain for the next invocation. Supply real interface names and network configuration locally; do not commit household values or cache output.
+
+`tools/client-inventory.sh` consumes that cache together with current authorized `iw` stations, bridge FDB entries, neighbors and optional DHCP leases. A wireless row requires a fresh AP ingress observation and current AP FDB match; a neighbor entry alone cannot qualify it. It refuses stale observations, ambiguous MAC/IP matches, a changed AP ifindex and an invalid 40-character device ID. It emits one JSON array locally; **it does not send it to a Deco**. The device-ID file must contain exactly 40 hexadecimal characters, optionally followed by one newline, and should be kept private. From a trusted local supervisor, run:
+
+```sh
+opendeco-client-inventory "$BRIDGE" "$AP_2G" "$AP_5G" "$WIRED_CLIENT_PORT" "$PRIVATE_DEVICE_ID_FILE"
+```
+
+`make test` exercises both components with synthetic identities and negative client cases. Keep the JSON output private because it contains client MAC and IP addresses. This collector is a source-only part of the tested client path; the stock management handler that consumes such a snapshot remains unpublished.
 
 ## Local examples
 
@@ -52,7 +60,7 @@ The output labels are `peer_request`, `reply_to_main_candidate`, `main_request`,
 
 ## Current limits
 
-There is no published peer transport, IEEE 1905 responder, TIPC telemetry service, completed client reporter, stock authentication implementation, install script or supported firmware matrix here. The diagnostics and observer do not reproduce the private bench integration by themselves. [The source release plan](docs/source-release-plan.md) tracks each missing piece and its test gate.
+There is no published peer transport, IEEE 1905 responder, TIPC telemetry service, stock client-report handler, stock authentication implementation, install script or supported firmware matrix here. The local tools do not reproduce the private bench integration by themselves. [The source release plan](docs/source-release-plan.md) tracks each missing piece and its test gate.
 
 Before claiming a supported bridge, the implementation needs a source and dependency review, reproducible tests with synthetic peers, an explicit stock model/build support matrix, enrollment and revocation rules, and tests showing that failures do not interrupt ordinary OpenWrt service. The node's actual OpenDeco build identity must remain distinct from any stock protocol compatibility claim. Stock firmware offers must never become OpenDeco updates.
 

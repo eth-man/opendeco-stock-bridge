@@ -8,9 +8,11 @@
 !/tools/opendeco-radio-snapshot
 !/tools/summarize_udp.py
 !/tools/ap-ingress-observer.c
+!/tools/client-inventory.sh
 !/Makefile
 !/tests/
 !/tests/ap-ingress-observer-test.c
+!/tests/client-inventory-test.py
 !/tests/run-netns.sh
 !/docs/
 !/docs/source-release-plan.md
