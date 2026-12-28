@@ -1,0 +1,16 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Parse one caller-selected iw info record. Output channel and MHz only.
+set -eu
+[ "$#" -eq 1 ] || exit 2
+awk '
+    $1=="Interface" { records++ }
+    $1=="type" { types++; ap=($2=="AP") }
+    $1=="channel" && $2~/^[1-9][0-9]*$/ && $3~/^\([1-9][0-9]*$/ && $4~/^MHz\)/ {
+        channels++; channel=$2; frequency=substr($3,2)
+    }
+    END {
+        if (records!=1 || types!=1 || !ap || channels!=1) exit 1
+        printf "channel=%d frequency_mhz=%d\n", channel, frequency
+    }
+' < "$1"

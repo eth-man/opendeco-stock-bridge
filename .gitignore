@@ -1,0 +1,9 @@
+# Only reviewed leaf files. Extend with explicit parent directories and exact leaf paths.
+*
+!/README.md
+!/LICENSE
+!/.gitignore
+!/tools/
+!/tools/discovery-lease.awk
+!/tools/opendeco-radio-snapshot
+!/tools/summarize_udp.py
